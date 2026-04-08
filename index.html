@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Floward 1:1 & Appraisal Dashboard (Unique Employees)</title>
+<style>
+:root {
+  --c-00313C:#00313C; --c-F1CEB3:#F1CEB3; --c-F0E9E0:#F0E9E0; --c-074E59:#074E59;
+  --c-005D67:#005D67; --c-BC8A7E:#BC8A7E; --c-717C7D:#717C7D;
+  --shadow:0 10px 30px rgba(0,0,0,.10); --radius:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;background:var(--c-F0E9E0);color:var(--c-00313C)}
+header{background:linear-gradient(135deg,var(--c-00313C),var(--c-074E59));color:#fff;padding:26px 18px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 42px}
+h1{margin:0;font-size:22px;letter-spacing:.2px}
+.meta{opacity:.92;font-size:13px;margin-top:8px;line-height:1.35}
+small code{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:8px;padding:2px 6px;color:#000;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:16px}
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;border:1px solid rgba(0,0,0,.05)}
+.card h2{margin:0 0 10px;font-size:14px;color:var(--c-074E59);letter-spacing:.2px;text-transform:uppercase}
+.kpis{grid-column:span 12;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{border-radius:16px;overflow:hidden;border:1px solid rgba(0,0,0,.06)}
+.tile .t{background:var(--c-005D67);color:#fff;padding:10px 12px;font-weight:800;font-size:13px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);padding:4px 8px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.qtext{margin-top:6px;font-weight:500;font-style:italic;opacity:.92;line-height:1.3}
+.tile .v{background:var(--c-F1CEB3);padding:14px 12px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.big{font-size:28px;font-weight:900;letter-spacing:.2px}
+.sub{font-size:12px;color:rgba(0,0,0,.68)}
+.split{grid-column:span 12;display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.col6{grid-column:span 6} .col12{grid-column:span 12}
+@media (max-width:920px){.kpis{grid-template-columns:1fr} .col6,.col12{grid-column:span 12}}
+.barlist{display:grid;gap:10px;margin-top:10px}
+.bar{display:grid;grid-template-columns:190px 1fr 170px 70px;gap:10px;align-items:center;font-size:13px}
+.name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:12px;background:var(--c-F0E9E0);border-radius:999px;border:1px solid rgba(0,0,0,.06);overflow:hidden}
+.fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--c-074E59),var(--c-BC8A7E))}
+.count{font-variant-numeric:tabular-nums;color:rgba(0,0,0,.72)}
+.pct{text-align:right;font-variant-numeric:tabular-nums;color:rgba(0,0,0,.72)}
+.note{font-size:12px;color:rgba(0,0,0,.65);line-height:1.45;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px;border-bottom:1px solid rgba(0,0,0,.08);vertical-align:top}
+th{text-align:left;color:var(--c-074E59);font-size:12px;text-transform:uppercase;letter-spacing:.2px}
+.pill{display:inline-block;padding:6px 10px;border-radius:999px;background:var(--c-F0E9E0);border:1px solid rgba(0,0,0,.06);font-size:12px;color:rgba(0,0,0,.74);margin-right:8px;margin-top:8px}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:800;color:var(--c-005D67)}
+ul{margin:8px 0 0 18px}
+li{margin:7px 0;line-height:1.35}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Floward 1:1 & Appraisal Dashboard (Unique Employees)</h1>
+    <div class="meta">
+      Generated: <span id="genDate"></span><br/>
+      KPI unit: unique employees per KPI question (deduped by <b>Subject Person ID</b>).
+    </div>
+    <div class="meta" style="background:#FFFFFF;border-radius:14px;padding:10px 12px;display:inline-block">
+      <small style="color:#000000;opacity:1">
+        Coding: <code>1 = Positive / Agree</code>, <code>2 = Negative / Disagree</code> - Appraisal decision: <code>1 = Accept</code>, <code>2 = Reject</code>.
+      </small>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+    <div class="card kpis" id="kpiCards"></div>
+
+    <div class="split">
+      <div class="card col6">
+        <h2>Appraisal Decisions (Unique Employees)</h2>
+        <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap">
+          <div>
+            <div class="big" id="acceptRate"></div>
+            <div class="sub" id="acceptDetail"></div>
+          </div>
+          <div>
+            <div class="big" id="rejectRate"></div>
+            <div class="sub" id="rejectDetail"></div>
+          </div>
+        </div>
+        <div class="note" id="appraisalNote"></div>
+      </div>
+
+      <div class="card col6">
+        <h2>Open-ended Participation</h2>
+        <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap">
+          <div>
+            <div class="big" id="openRate"></div>
+            <div class="sub" id="openDetail"></div>
+          </div>
+          <div>
+            <div class="pill" id="q1Count"></div>
+            <div class="pill" id="q2Count"></div>
+            <div class="pill" id="uniqueCommenters"></div>
+          </div>
+        </div>
+        <div class="note">
+          “Valuable comments submitted” refers to responses to: “What made this 1:1 most valuable for you?” “Improvement suggestions submitted” refers to responses to: “What could be done to make your future 1:1s even better?”
+        </div>
+      </div>
+    </div>
+
+    <div class="card col6">
+      <h2>Top Countries by Negative Response % (KPI)</h2>
+      <div class="barlist" id="countryBars"></div>
+      <div class="note">
+        Calculation within each country: <b>Negative KPI responses ÷ KPI responses</b>. KPI responses = employees × 3 KPI questions.
+      </div>
+    </div>
+
+    <div class="card col6">
+      <h2>Top Departments by Negative Response % (KPI)</h2>
+      <div class="barlist" id="deptBars"></div>
+      <div class="note">
+        Same calculation as countries, but within each department: negatives ÷ KPI responses (employees × 3 KPIs).
+      </div>
+    </div>
+
+    <div class="card col12">
+      <h2>Main Themes in Comments - With Sentiment Split</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:28%">Theme</th>
+            <th style="width:18%">Mentions</th>
+            <th style="width:18%">Share of comments</th>
+            <th style="width:12%">Positive</th>
+            <th style="width:12%">Neutral</th>
+            <th style="width:12%">Negative</th>
+          </tr>
+        </thead>
+        <tbody id="themeTable"></tbody>
+      </table>
+      <div class="note">
+        Themes are keyword-based (a theme is counted if a comment contains ≥1 keyword). Sentiment split is the distribution of deterministic sentiment labels within theme mentions.
+      </div>
+    </div>
+
+    <div class="card col12">
+      <h2>L&D Interventions - Data-linked Recommendations</h2>
+      <ul id="ldList"></ul>
+      <div class="note">
+        These recommendations are derived from recurring open-text themes and are meant to standardize high-quality 1:1 conversations.
+      </div>
+    </div>
+
+    <div class="card col12">
+      <h2>Definitions (What Openness, Fairness, Clarity mean here)</h2>
+      <details open>
+        <summary>Show KPI mapping to the survey questions</summary>
+        <div class="note" id="defs"></div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"generated_on": "2026-02-18", "kpis": [{"KPI": "Clarity", "Employees responded": 767.0, "Positive employees": 751.0, "Negative employees": 16.0, "Positive %": 0.9791395045632334, "Negative %": 0.020860495436766623}, {"KPI": "Fairness", "Employees responded": 768.0, "Positive employees": 749.0, "Negative employees": 19.0, "Positive %": 0.9752604166666666, "Negative %": 0.024739583333333332}, {"KPI": "Openness", "Employees responded": 769.0, "Positive employees": 757.0, "Negative employees": 12.0, "Positive %": 0.9843953185955787, "Negative %": 0.015604681404421327}], "kpi_questions": {"Openness": "My 1:1 provided an open and constructive space where I felt heard and understood.", "Fairness": "I felt the feedback shared during this 1:1 was fair, balanced, and based on clear examples", "Clarity": "This 1:1 helped me gain clarity on my performance, expectations, and development priorities"}, "appraisal": {"accepted": 887, "rejected": 9, "total": 896, "accepted_rate": 0.9899553571428571, "rejected_rate": 0.010044642857142858, "note": "Accepted includes explicit '1' and blanks; Rejected includes explicit '2' only."}, "open_text": {"total_comments": 179, "unique_employees": 107, "total_possible": 1794, "fill_rate": 0.09977703455964325, "by_question": {"What made this 1:1 most valuable for you?": 105, "What could be done to make your future 1:1s even better?": 74}}, "top_countries": [{"Subject Work Country": "Oman (OMN)", "Employees (unique)": 14.0, "KPI responses": 42.0, "Negative responses": 4.0, "Negative response %": 0.09523809523809523}, {"Subject Work Country": "Jordan (JOR)", "Employees (unique)": 48.0, "KPI responses": 144.0, "Negative responses": 8.0, "Negative response %": 0.05555555555555555}, {"Subject Work Country": "United Arab Emirates (ARE)", "Employees (unique)": 99.0, "KPI responses": 294.0, "Negative responses": 14.0, "Negative response %": 0.047619047619047616}, {"Subject Work Country": "Bahrain (BHR)", "Employees (unique)": 9.0, "KPI responses": 27.0, "Negative responses": 1.0, "Negative response %": 0.037037037037037035}, {"Subject Work Country": "Egypt (EGY)", "Employees (unique)": 71.0, "KPI responses": 213.0, "Negative responses": 5.0, "Negative response %": 0.023474178403755867}, {"Subject Work Country": "Saudi Arabia (SAU)", "Employees (unique)": 355.0, "KPI responses": 1065.0, "Negative responses": 13.0, "Negative response %": 0.012206572769953052}, {"Subject Work Country": "Kuwait (KWT)", "Employees (unique)": 70.0, "KPI responses": 210.0, "Negative responses": 2.0, "Negative response %": 0.009523809523809525}, {"Subject Work Country": "Qatar (QAT)", "Employees (unique)": 102.0, "KPI responses": 306.0, "Negative responses": 0.0, "Negative response %": 0.0}], "top_departments": [{"Subject Department": "People and Culture (D00013)", "Employees (unique)": 31.0, "KPI responses": 93.0, "Negative responses": 9.0, "Negative response %": 0.0967741935483871}, {"Subject Department": "Supply Chain (D00012)", "Employees (unique)": 25.0, "KPI responses": 75.0, "Negative responses": 5.0, "Negative response %": 0.06666666666666667}, {"Subject Department": "Technology (D00011)", "Employees (unique)": 40.0, "KPI responses": 120.0, "Negative responses": 8.0, "Negative response %": 0.06666666666666667}, {"Subject Department": "Marketing (D00014)", "Employees (unique)": 22.0, "KPI responses": 66.0, "Negative responses": 3.0, "Negative response %": 0.045454545454545456}, {"Subject Department": "Finance (D00017)", "Employees (unique)": 33.0, "KPI responses": 99.0, "Negative responses": 3.0, "Negative response %": 0.030303030303030304}, {"Subject Department": "Operations (D00020)", "Employees (unique)": 578.0, "KPI responses": 1731.0, "Negative responses": 18.0, "Negative response %": 0.010398613518197574}, {"Subject Department": "Category (D00016)", "Employees (unique)": 34.0, "KPI responses": 102.0, "Negative responses": 1.0, "Negative response %": 0.00980392156862745}, {"Subject Department": "Legal (D00019)", "Employees (unique)": 2.0, "KPI responses": 6.0, "Negative responses": 0.0, "Negative response %": 0.0}], "themes": [{"Theme": "Clarity on expectations", "Mentions": 69, "Share of comments": 0.3854748603351955, "Positive % (within theme)": 0.9130434782608695, "Neutral % (within theme)": 0.057971014492753624, "Negative % (within theme)": 0.028985507246376812}, {"Theme": "Development & career", "Mentions": 54, "Share of comments": 0.3016759776536313, "Positive % (within theme)": 1.0, "Neutral % (within theme)": 0.0, "Negative % (within theme)": 0.0}, {"Theme": "Feedback quality & examples", "Mentions": 42, "Share of comments": 0.2346368715083799, "Positive % (within theme)": 0.9285714285714286, "Neutral % (within theme)": 0.023809523809523808, "Negative % (within theme)": 0.047619047619047616}, {"Theme": "Structure & cadence", "Mentions": 30, "Share of comments": 0.16759776536312848, "Positive % (within theme)": 0.9, "Neutral % (within theme)": 0.06666666666666667, "Negative % (within theme)": 0.03333333333333333}, {"Theme": "Listening & psychological safety", "Mentions": 27, "Share of comments": 0.15083798882681565, "Positive % (within theme)": 0.8888888888888888, "Neutral % (within theme)": 0.1111111111111111, "Negative % (within theme)": 0.0}, {"Theme": "Actions & ownership", "Mentions": 27, "Share of comments": 0.15083798882681565, "Positive % (within theme)": 0.9259259259259259, "Neutral % (within theme)": 0.07407407407407407, "Negative % (within theme)": 0.0}], "ld": [{"Focus": "Structure & cadence", "Intervention": "Agenda-led 1:1s: cadence discipline, timeboxing, and consistent follow-up (close with next steps).", "Data link": "Driven by theme 'Structure & cadence' mentions in comments."}, {"Focus": "Feedback quality & examples", "Intervention": "SBI practice: evidence-based feedback with concrete examples, balance strengths + improvements.", "Data link": "Driven by theme 'Feedback quality & examples'."}, {"Focus": "Clarity on expectations", "Intervention": "OKR/priority alignment scripts: define success criteria, what \u2018good\u2019 looks like, reduce ambiguity.", "Data link": "Driven by theme 'Clarity on expectations'."}, {"Focus": "Development & career", "Intervention": "Coaching toolkit: growth questions, mini-IDPs embedded in 1:1s, career conversations.", "Data link": "Driven by theme 'Development & career'."}, {"Focus": "Actions & ownership", "Intervention": "Commitment tracking: owner + due date + progress review in next 1:1; simple tracking template.", "Data link": "Driven by theme 'Actions & ownership'."}, {"Focus": "Listening & psychological safety", "Intervention": "Active listening micro-skill: employee voice first 5 minutes, paraphrasing, empathy statements.", "Data link": "Driven by theme 'Listening & psychological safety'."}]};
+const fmtPct = (x) => (typeof x === "number" && isFinite(x)) ? (x*100).toFixed(2) + "%" : "n/a";
+document.getElementById("genDate").textContent = DATA.generated_on;
+
+// KPI cards
+const kpiCards = document.getElementById("kpiCards");
+DATA.kpis.forEach(k => {
+  const el = document.createElement("div");
+  el.className = "tile";
+  const emp = k["Employees responded"];
+  const pos = k["Positive employees"];
+  const neg = k["Negative employees"];
+  const q = DATA.kpi_questions[k.KPI] || "";
+  el.innerHTML = `
+    <div class="t">
+      <div>
+        <div>${k.KPI}</div>
+        <div class="qtext">"${q}"</div>
+      </div>
+      <span class="badge">${emp} employees</span>
+    </div>
+    <div class="v">
+      <div>
+        <div class="big">${fmtPct(k["Positive %"])}</div>
+        <div class="sub">${pos} / ${emp} employees agree</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-weight:900;font-size:14px;">Neg: ${fmtPct(k["Negative %"])}</div>
+        <div class="sub">${neg} / ${emp} employees disagree</div>
+      </div>
+    </div>`;
+  kpiCards.appendChild(el);
+});
+
+// Appraisal
+document.getElementById("acceptRate").textContent = fmtPct(DATA.appraisal.accepted_rate);
+document.getElementById("acceptDetail").textContent = `${DATA.appraisal.accepted} / ${DATA.appraisal.total} accepted`;
+document.getElementById("rejectRate").textContent = fmtPct(DATA.appraisal.rejected_rate);
+document.getElementById("rejectDetail").textContent = `${DATA.appraisal.rejected} / ${DATA.appraisal.total} rejected`;
+document.getElementById("appraisalNote").textContent = DATA.appraisal.note;
+
+// Open text
+document.getElementById("openRate").textContent = fmtPct(DATA.open_text.fill_rate);
+document.getElementById("openDetail").textContent = `${DATA.open_text.total_comments} comments out of ${DATA.open_text.total_possible} possible entries`;
+const qKeys = Object.keys(DATA.open_text.by_question);
+if (qKeys[0]) document.getElementById("q1Count").textContent = `${DATA.open_text.by_question[qKeys[0]]}: Valuable`;
+if (qKeys[1]) document.getElementById("q2Count").textContent = `${DATA.open_text.by_question[qKeys[1]]}: Better`;
+document.getElementById("uniqueCommenters").textContent = `${DATA.open_text.unique_employees} unique commenters`;
+
+// Bars with counts
+function renderBars(containerId, items, nameKey) {
+  const container = document.getElementById(containerId);
+  const maxVal = Math.max(...items.map(x => x["Negative response %"] || 0), 0.00001);
+  items.forEach(it => {
+    const pctVal = it["Negative response %"] ?? 0;
+    const width = (pctVal/maxVal)*100;
+    const name = it[nameKey];
+    const neg = it["Negative responses"];
+    const total = it["KPI responses"];
+    const emp = it["Employees (unique)"];
+    const row = document.createElement("div");
+    row.className = "bar";
+    row.innerHTML = `
+      <div class="name" title="${name}">${name}</div>
+      <div class="track"><div class="fill" style="width:${width}%"></div></div>
+      <div class="count">${neg} / ${total} (Emp: ${emp})</div>
+      <div class="pct">${fmtPct(pctVal)}</div>
+    `;
+    container.appendChild(row);
+  });
+}
+renderBars("countryBars", DATA.top_countries, "Subject Work Country");
+renderBars("deptBars", DATA.top_departments, "Subject Department");
+
+// Theme table
+const tbody = document.getElementById("themeTable");
+DATA.themes.slice(0,10).forEach(t => {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><b>${t.Theme}</b></td>
+    <td>${t.Mentions} / ${DATA.open_text.total_comments}</td>
+    <td>${fmtPct(t["Share of comments"])}</td>
+    <td>${fmtPct(t["Positive % (within theme)"])}</td>
+    <td>${fmtPct(t["Neutral % (within theme)"])}</td>
+    <td>${fmtPct(t["Negative % (within theme)"])}</td>
+  `;
+  tbody.appendChild(tr);
+});
+
+// L&D list
+const ldList = document.getElementById("ldList");
+DATA.ld.forEach(item => {
+  const li = document.createElement("li");
+  li.innerHTML = `<b>${item.Focus}</b>: ${item.Intervention} <span style="color:rgba(0,0,0,.65)">(${
+    item["Data link"]
+  })</span>`;
+  ldList.appendChild(li);
+});
+
+// Definitions
+const defs = document.getElementById("defs");
+defs.innerHTML = `
+  <p><b>Openness</b>: <i>"${DATA.kpi_questions.Openness}"</i></p>
+  <p><b>Fairness</b>: <i>"${DATA.kpi_questions.Fairness}"</i></p>
+  <p><b>Clarity</b>: <i>"${DATA.kpi_questions.Clarity}"</i></p>
+  <p><b>Negative Response % (KPI)</b>: computed within each group as negative KPI responses ÷ KPI responses (employees × 3 KPI questions).</p>
+`;
+</script>
+</body>
+</html>
